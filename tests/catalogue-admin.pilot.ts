@@ -12,8 +12,11 @@ test("admin catalogue: backend entries, responsive gallery, draft editor and fil
   expect(titles.length).toBeGreaterThan(0);
   const name=titles[0];
   await expect(cards.first().locator("img")).toHaveCount(4);
+  await expect(cards.first().locator(".catalogue-style-associations .v-badge").first()).toBeVisible();
   await page.getByRole("button",{name:"Add theme",exact:true}).click();
   await expect(page.getByRole("dialog",{name:"Add theme"})).toBeVisible();
+  await expect(page.getByRole("group",{name:"Relevant celebrations"}).getByRole("checkbox").first()).toBeVisible();
+  await expect(page.getByRole("group",{name:"Relevant celebrations"}).getByRole("checkbox").first()).not.toBeChecked();
   await expect(page.getByLabel("Photo 4",{exact:true})).toBeVisible();
   await expect(page.getByLabel("Headline 4",{exact:true})).toBeEmpty();
   await expect(page.getByLabel("Detail 4",{exact:true})).toBeEmpty();
@@ -89,8 +92,9 @@ test("catalogue CRUD controls send the expected requests without changing live d
 });
 
 
-test("photo headline and detail remain independently editable in an isolated style fixture", async ({page}) => {
-  const style={id:"fixture-style",name:"Fixture theme",description:"Example theme",details:["Highlight"],
+test("style associations and per-image headline/detail remain independently editable in an isolated fixture", async ({page}) => {
+  const celebrations=[{id:"fixture-wedding",name:"Fixture wedding",group:"Fixture",active:true},{id:"fixture-birthday",name:"Fixture birthday",group:"Fixture",active:true},{id:"fixture-archived",name:"Fixture archived",group:"Fixture",active:false}];
+  const style={id:"fixture-style",name:"Fixture theme",description:"Example theme",details:["Highlight"],categoryIds:["fixture-wedding","fixture-archived"],
     imageUrl:"/api/photos/photo1.jpg",images:Array.from({length:4},(_,i)=>({url:"/api/photos/photo"+(i+1)+".jpg",title:"Headline "+(i+1),caption:"Supporting detail "+(i+1)})),active:true};
   const patches:Record<string,unknown>[]=[];
   await page.route("http://127.0.0.1:4100/api/admin/catalog/**",async route=>{
@@ -98,6 +102,7 @@ test("photo headline and detail remain independently editable in an isolated sty
     const headers={"Access-Control-Allow-Origin":"http://127.0.0.1:3001","Access-Control-Allow-Headers":"authorization,content-type,accept","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS","Content-Type":"application/json"};
     if(method==="OPTIONS"){await route.fulfill({status:204,headers});return;}
     let data:unknown=[];
+    if(resource==="celebrations"&&method==="GET")data=celebrations;
     if(resource==="styles"){
       if(method==="GET")data=[style];
       else if(method==="PATCH"){const input=req.postDataJSON();patches.push(input);Object.assign(style,input);data=style;}
@@ -108,14 +113,21 @@ test("photo headline and detail remain independently editable in an isolated sty
   await page.getByRole("button",{name:"Open admin workspace"}).click();
   await expect(page.getByRole("heading",{name:"Fixture theme",exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Edit Fixture theme",exact:true}).click();
+  await expect(page.getByRole("checkbox",{name:"Fixture wedding"})).toBeChecked();
+  await expect(page.getByRole("checkbox",{name:"Fixture archived"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Remove inactive association fixture-archived"})).toBeVisible();
+  await page.getByRole("checkbox",{name:"Fixture birthday"}).check();
   await page.getByLabel("Headline 1",{exact:true}).fill("A separate new title");
   await page.getByLabel("Detail 1",{exact:true}).fill("A longer independent description");
   await page.getByRole("button",{name:"Save theme",exact:false}).click();
   await expect(page.locator(".catalogue-card-photo figcaption").first()).toHaveText("A separate new title");
   expect(patches[0].images).toEqual(expect.arrayContaining([{url:"/api/photos/photo1.jpg",title:"A separate new title",caption:"A longer independent description"}]));
+  expect(patches[0].categoryIds).toEqual(expect.arrayContaining(["fixture-wedding","fixture-birthday","fixture-archived"]));
+  await expect(page.locator(".catalogue-style-associations").getByText("Fixture birthday",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Edit Fixture theme",exact:true}).click();
   await page.getByRole("textbox",{name:"Description",exact:true}).fill("Metadata only");
   await page.getByRole("button",{name:"Save theme",exact:false}).click();
   await expect(page.getByText("Metadata only",{exact:true})).toBeVisible();
   expect(patches[1]).not.toHaveProperty("images");
+  expect(patches[1]).not.toHaveProperty("categoryIds");
 });

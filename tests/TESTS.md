@@ -30,3 +30,5 @@ Verified documentation of Playwright configurations, test fixtures, and all 6 te
 - Second catalogue test intercepts browser-local catalogue requests with isolated fixture data to confirm create/edit/deactivate/reactivate method and payload flow; no real catalogue writes.
 
 - Catalogue third fixture test checks independent per-image headline/detail mutations, displayed card headline and metadata-only PATCH omitting unchanged images.
+
+- Theme association coverage: live active celebration source and displayed associations, unchecked create selector; isolated fixture tests active association change, preservation of previous inactive associations, and no association rewrite on metadata-only PATCH.

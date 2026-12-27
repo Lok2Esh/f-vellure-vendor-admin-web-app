@@ -21,3 +21,5 @@
 .catalogue-card-photos:has(.catalogue-card-photo:nth-child(4)){grid-template-rows:repeat(3,70px)}.catalogue-card-photos:has(.catalogue-card-photo:nth-child(4)) .catalogue-card-photo:first-child{grid-row:span 3}
 
 .catalogue-card-photo{position:relative;min-width:0;min-height:0;overflow:hidden;margin:0}.catalogue-card-photo figcaption{position:absolute;bottom:0;left:0;right:0;padding:5px 7px;font-size:11px;font-weight:700;color:var(--v-surface);background:color-mix(in srgb,var(--v-plum) 85%,transparent);line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.catalogue-card-photo:first-child figcaption{font-size:13px;padding:8px 9px}
+
+.catalogue-style-associations{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.catalogue-style-associations .v-badge{font-size:10px}.catalogue-celebration-options>p{flex-basis:100%;font-size:12px}.catalogue-historical-association{flex-basis:100%;gap:8px;justify-content:space-between}.catalogue-celebration-options .v-check{min-height:34px;padding:4px 8px;border:1px solid var(--v-border);border-radius:8px}

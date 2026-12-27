@@ -110,3 +110,5 @@ Development-only admin console talking directly to `http://127.0.0.1:4100/api`.
 - Live administration: /admin/catalog and reused category/service/style/location pages require the existing authenticated SUPER_ADMIN; BFF /api/admin/catalog/[...segments] additionally validates same-origin writes and forwards only the permitted catalogue operations. No live/demo fallback.
 - Development preview: /local-marketplace, Open admin workspace → Catalogue management, uses the existing ephemeral local admin Bearer token.
 - New planner-unsupported celebration/service records remain inactive until backend support is added. Stable IDs are not editable. Customers see only active records through backend catalogue endpoints. Existing vendor interfaces are unchanged.
+
+- Theme associations: style records contain backend `categoryIds`. Administration selects one or more active celebration options (no free-text IDs), shows associated celebrations in each style card, validates new/changed assignments, and preserves previously linked historical inactive associations unless explicitly removed. Customer style galleries consume the category-filtered backend endpoint.

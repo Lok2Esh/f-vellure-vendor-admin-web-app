@@ -8,9 +8,9 @@ export const recordSchemas = {
   cities: z.object({ ...common, city: z.string(), state: z.string() }),
   celebrations: z.object({ ...common, name: z.string(), group: z.string() }),
   services: z.object({ ...common, key: z.string(), name: z.string(), group: z.string(), recommendedFor: z.array(z.string()) }),
-  styles: z.object({ ...common, name: z.string(), description: z.string(), details: z.array(z.string()), imageUrl: z.string(), images: z.array(image) }),
+  styles: z.object({ ...common, name: z.string(), description: z.string(), details: z.array(z.string()), categoryIds: z.array(z.string()).optional(), imageUrl: z.string(), images: z.array(image) }),
 };
 export type CatalogueRecord = z.infer<typeof recordSchemas[Resource]>;
 export type StyleImage = z.infer<typeof image>;
 export const recordLabel = (record: CatalogueRecord) => "city" in record ? record.city : record.name;
-export type CatalogueInput = Partial<{ id:string; active:boolean; city:string; state:string; name:string; group:string; key:string; recommendedFor:string[]; description:string; details:string[]; images:StyleImage[] }>;
+export type CatalogueInput = Partial<{ id:string; active:boolean; city:string; state:string; name:string; group:string; key:string; recommendedFor:string[]; categoryIds:string[]; description:string; details:string[]; images:StyleImage[] }>;

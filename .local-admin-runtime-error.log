@@ -1,0 +1,5 @@
+⨯ Error: The destination stream closed early.
+    at ignore-listed frames {
+  digest: '1550660743'
+}
+⚠ Found a change in next.config.ts. Restarting the server to apply the changes...

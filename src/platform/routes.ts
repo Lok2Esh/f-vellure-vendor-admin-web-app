@@ -113,6 +113,7 @@ export const adminRoutes: ModuleRoute[] = [
   ["dashboard", "Overview"],
   ["vendors", "Vendors"],
   ["branches", "Branches"],
+  ["catalog", "Catalogue"],
   ["catalog/categories", "Categories"],
   ["catalog/brands", "Brands"],
   ["catalog/services", "Services"],
@@ -152,7 +153,7 @@ export const adminRoutes: ModuleRoute[] = [
     path,
   )
     ? "finance.view"
-    : ["users", "roles", "permissions", "audit-logs", "settings"].includes(path)
+    : ["users", "roles", "permissions", "audit-logs", "settings", "catalog"].includes(path)
       ? "admin.manage"
       : path === "dashboard"
         ? "dashboard.view"

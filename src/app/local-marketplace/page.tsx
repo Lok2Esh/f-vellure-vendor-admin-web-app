@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   if (process.env.NODE_ENV !== "development" || !isPilotHost((await headers()).get("host"))) notFound();
-  return <LocalMarketplace />;
+  return <LocalMarketplace initialView={(await searchParams).view === "catalogue" ? "catalogue" : "approvals"} />;
 }
 

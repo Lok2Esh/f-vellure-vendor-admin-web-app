@@ -128,3 +128,9 @@ Verified documentation of `src/proxy.ts`, every Next.js App Router layout/page, 
 | `/api/portal/dashboard` | `GET` | `authorize("dashboard.view")` (`401`/`403`). Validates `period` in `["Today", "7 days", "30 days", "12 months"]`; in demo mode validates `branchId` in `["all", "sector17", "indiranagar"]` (`400`). | Demo: returns raw `demoDashboard(period, branchId)` (`Cache-Control: private, no-store`). Live: `upstream("/vendor/dashboard?...")`. |
 | `/api/portal/application` | `GET` | `authorize("vendor.view")` (`401`/`403`). | Demo: parses `vellure_demo_application_in` cookie or returns `null`. Live: `upstream("/vendor/application")`. |
 | `/api/portal/application` | `POST` | `sameOrigin(request)` (`403`), `authorize("vendor.edit")` (`401`/`403`). Validates `body.submit` boolean and `body.data` against `onboardingDraftSchema` (`submit === false`) or `onboardingSchema` (`submit === true`) -> `400`. | Demo: rejects `409` if already `"SUBMITTED"`, checks serialized JSON `<= 3400` bytes (`400`), sets `vellure_demo_application_in` (`httpOnly`, `sameSite: "strict"`, `maxAge: 86400`), returns `VendorApplication` (`id: "DEMO-APP-001"`). Live: `upstream("/vendor/application", { method: "POST", body })`. |
+
+
+## Catalogue administration
+- /admin/catalog (also /admin/catalog/categories, /admin/catalog/services, /admin/catalog/styles, /admin/locations, /admin/categories) reuses CatalogueManager with appropriate initial tab. Authenticated SUPER_ADMIN only.
+- /api/admin/catalog/[...segments]: GET/POST resource, PATCH/DELETE resource/id, GET approved catalogue photo by safe filename. Authenticates via readUser, verifies SUPER_ADMIN, requires same-origin mutations and forwards to Nest backend. DELETE is backend soft-deactivation; no hard delete.
+- /local-marketplace (development-only loopback): selected Catalogue management tab uses the same UI, existing local operator session and local backend.

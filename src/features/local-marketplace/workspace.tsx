@@ -6,12 +6,14 @@ import { Badge, Button, Card, Dialog, EmptyState, Heading, Notice, Row, Select, 
 import { decideListing, errorMessage, getCategories, getOverview, getRoadmap, openAdminSession,
   type Category, type Decision, type Listing, type Overview, type RoadmapItem } from "./client";
 import { CategoryTree, ListingCard, RequestGroups } from "./views";
+import { CatalogueManager } from "@/features/catalogue/manager";
 import { filterOptions, vendorKey } from "./wedding";
 
 const views = [
   { id: "overview", label: "Overview", icon: LayoutGrid, description: "See what needs attention across the marketplace." },
   { id: "approvals", label: "Vendor approvals", icon: ClipboardCheck, description: "Review vendor-submitted service details, photos and fixed prices." },
   { id: "categories", label: "Event categories", icon: CalendarDays, description: "Inspect active event types and the Coming Soon catalogue." },
+  { id: "catalogue", label: "Catalogue management", icon: Sparkles, description: "Manage customer app cities, celebrations, services and theme galleries." },
   { id: "requests", label: "Requests & bookings", icon: ShieldCheck, description: "Inspect the request, offer and simulated booking lifecycle." },
   { id: "roadmap", label: "What We Can Do Next", icon: Lightbulb, description: "An internal roadmap available only to the admin test persona." },
 ] as const;
@@ -21,8 +23,8 @@ type Review = { listing: Listing; decision: Decision };
 type PilotData = { overview: Overview; categories: Category[]; roadmap: RoadmapItem[] };
 type Filter = "all" | Listing["status"];
 
-export function LocalMarketplace() {
-  const [view, setView] = useState<ViewId>("approvals");
+export function LocalMarketplace({ initialView = "approvals" }: { initialView?: ViewId }) {
+  const [view, setView] = useState<ViewId>(initialView);
   const [filter, setFilter] = useState<Filter>("all");
   const [vendor, setVendor] = useState("");
   const [functionId, setFunctionId] = useState("");
@@ -176,6 +178,7 @@ export function LocalMarketplace() {
               busy={working} onDecision={(decision) => setReview({ listing, decision })} />,
           )}</div> : <EmptyState title="No listings here yet" description={listings.length ? "No listing matches the selected filters." : "Vendor submissions will appear here as soon as they are saved locally."} />}</div>}
           {view === "categories" && <CategoryTree categories={data.categories} />}
+          {view === "catalogue" && <CatalogueManager token={token} embedded />}
           {view === "requests" && <RequestGroups requests={requests} />}
           {view === "roadmap" && (data.roadmap.length ? <div className="lm-list">{data.roadmap.map((item) => <Card
             key={item.title} className="lm-panel lm-entry"><Heading>{item.title}</Heading><Text>{item.description}</Text></Card>)}</div>

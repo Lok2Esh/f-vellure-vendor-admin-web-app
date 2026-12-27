@@ -36,3 +36,5 @@ Verified documentation of Playwright configurations, test fixtures, and all 6 te
 - Category icon checks: actual Havan, Ramayan Path and Griha Pravesh icon keys, selector preview and isolated create/edit icon payloads, rejection of empty new icon selection and neutral fallback for legacy unknown values.
 
 - Optional celebration traditions: live Havan Hindu metadata, controlled tradition checkboxes and canonical payload in isolated editor tests, universal empty list, and unchanged legacy metadata omitted from PATCH.
+
+- Live category regression also checks active Sikh Kirtan (At Home), retained inactive Gurpurab with its icon, and the original Haldi paste-bowl SVG.

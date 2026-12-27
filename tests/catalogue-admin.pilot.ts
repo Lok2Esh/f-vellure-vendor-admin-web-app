@@ -49,6 +49,13 @@ test("admin catalogue: backend entries, responsive gallery, draft editor and fil
   for(const item of allCelebrations) await expect(page.locator(".catalogue-table").locator('[data-celebration-icon="'+item.iconKey+'"]').first()).toBeVisible();
   await expect(page.getByRole("row").filter({hasText:"Ramayan Path"}).locator('[data-celebration-icon="ramayan-path"]')).toBeVisible();
   await expect(page.getByRole("row").filter({hasText:"Griha Pravesh"}).locator('[data-celebration-icon="griha-pravesh"]')).toBeVisible();
+  const kirtan=page.getByRole("row").filter({hasText:"Sikh Kirtan (At Home)"});
+  await expect(kirtan.locator('[data-celebration-icon="sikh-kirtan"]')).toBeVisible();
+  await expect(kirtan.getByText("Active",{exact:true})).toBeVisible();
+  const gurpurab=page.getByRole("row").filter({hasText:"Gurpurab"});
+  await expect(gurpurab.locator('[data-celebration-icon="gurpurab"]')).toBeVisible();
+  await expect(gurpurab.getByText("Inactive",{exact:true})).toBeVisible();
+  await expect(page.getByRole("row").filter({hasText:"Haldi"}).locator('[data-haldi-paste-icon="true"]')).toBeVisible();
   await page.getByRole("button",{name:"Edit Havan",exact:true}).click();
   await expect(page.getByRole("combobox",{name:"Celebration icon"})).toHaveValue("havan");
   await expect(page.getByRole("dialog",{name:"Edit celebration"}).locator('[data-celebration-icon="havan"]')).toBeVisible();

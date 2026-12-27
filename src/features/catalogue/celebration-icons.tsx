@@ -1,5 +1,13 @@
-import { BadgeCheck, BookMarked, BookOpenCheck, BookOpenText, BookText, Church, CircleDot, Droplets, FileHeart, HandCoins, HandHeart, Handshake, Lamp, Moon, MoonStar, Scissors, Sparkles, Star, TreePine, Wine, Baby, BookHeart, BookOpen, BriefcaseBusiness, Cake, CalendarDays, DoorOpen, Flame, Gem, Gift, GlassWater, GraduationCap, Heart, HeartHandshake, House, Leaf, Music2, Sun } from "lucide-react";
+import { BadgeCheck, BookAudio, BookMarked, BookOpenCheck, BookOpenText, BookText, Church, CircleDot, Droplets, FileHeart, HandCoins, HandHeart, Handshake, Lamp, Moon, MoonStar, Scissors, Sparkles, Star, TreePine, Wine, Baby, BookHeart, BookOpen, BriefcaseBusiness, Cake, CalendarDays, DoorOpen, Flame, Gem, Gift, GlassWater, GraduationCap, Heart, HeartHandshake, House, Leaf, Music2 } from "lucide-react";
 
+/** Haldi ceremonial paste bowl with spoon; original line art, not a food/soup glyph. */
+function HaldiBowlIcon({size=16,strokeWidth=1.8}:{size?:number;strokeWidth?:number}) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" data-haldi-paste-icon="true">
+    <path d="M3.5 13.5h17c-.7 4.5-3.5 7-8.5 7s-7.8-2.5-8.5-7Z"/>
+    <path d="M4 13.5c1.5-.9 2.8-2.8 4.8-3.4 1.5-.4 2.7.1 4 .6 1.4.5 2.8.5 4.1 1.2l2.5 1.6Z" fill="currentColor" fillOpacity=".14"/>
+    <path d="M14.8 10.9 19.6 4.8c.5-.6 1.5-.4 1.8.2.3.5.2 1-.2 1.5l-5.1 5.3"/>
+  </svg>;
+}
 /** Presentation allowlist matching the backend's stable celebration icon keys. */
 const registry = {
   wedding: {label:"Wedding",icon:HeartHandshake},
@@ -11,7 +19,7 @@ const registry = {
   "anand-karaj": {label:"Anand Karaj",icon:Handshake},
   nikah: {label:"Nikah",icon:FileHeart},
   "christian-wedding": {label:"Christian Wedding",icon:Church},
-  haldi: {label:"Haldi",icon:Sun},
+  haldi: {label:"Haldi",icon:HaldiBowlIcon},
   mehndi: {label:"Mehndi",icon:Leaf},
   sangeet: {label:"Ladies Sangeet",icon:Music2},
   reception: {label:"Reception",icon:GlassWater},
@@ -32,7 +40,8 @@ const registry = {
   mundan: {label:"Mundan",icon:Scissors},
   "akhand-path": {label:"Akhand Path",icon:BookMarked},
   "sukhmani-sahib-path": {label:"Sukhmani Sahib Path",icon:BookOpenText},
-  gurpurab: {label:"Gurpurab",icon:Sparkles},
+  gurpurab: {label:"Gurpurab (historical)",icon:Sparkles},
+  "sikh-kirtan": {label:"Sikh Kirtan (At Home)",icon:BookAudio},
   aqiqah: {label:"Aqiqah",icon:HandHeart},
   "eid-gathering": {label:"Eid Gathering",icon:MoonStar},
   milad: {label:"Milad",icon:Star},

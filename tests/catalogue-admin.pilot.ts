@@ -39,6 +39,21 @@ test("admin catalogue: backend entries, responsive gallery, draft editor and fil
   await expect(page.getByRole("dialog",{name:"Add city"})).toBeVisible();
   await expect(page.getByLabel("City",{exact:true})).toBeEmpty();
   await page.getByRole("button",{name:"Cancel",exact:true}).click();
+  await page.getByRole("button",{name:"Celebrations Event categories",exact:false}).click();
+  const havan=page.getByRole("row").filter({hasText:"Havan"});
+  await expect(havan.locator('[data-celebration-icon="havan"]')).toBeVisible();
+  await expect(havan.getByText("Hindu",{exact:true})).toBeVisible();
+  const catalogueResponse=await request.get("http://127.0.0.1:4100/api/catalog/celebrations");
+  expect(catalogueResponse.ok()).toBeTruthy();
+  const {data:allCelebrations}=await catalogueResponse.json() as {data:{id:string;iconKey:string}[]};
+  for(const item of allCelebrations) await expect(page.locator(".catalogue-table").locator('[data-celebration-icon="'+item.iconKey+'"]').first()).toBeVisible();
+  await expect(page.getByRole("row").filter({hasText:"Ramayan Path"}).locator('[data-celebration-icon="ramayan-path"]')).toBeVisible();
+  await expect(page.getByRole("row").filter({hasText:"Griha Pravesh"}).locator('[data-celebration-icon="griha-pravesh"]')).toBeVisible();
+  await page.getByRole("button",{name:"Edit Havan",exact:true}).click();
+  await expect(page.getByRole("combobox",{name:"Celebration icon"})).toHaveValue("havan");
+  await expect(page.getByRole("dialog",{name:"Edit celebration"}).locator('[data-celebration-icon="havan"]')).toBeVisible();
+  await expect(page.getByRole("group",{name:"Celebration traditions (optional)"}).getByRole("checkbox",{name:"Hindu"})).toBeChecked();
+  await page.getByRole("button",{name:"Cancel",exact:true}).click();
   await page.getByRole("button",{name:"Services Planning services",exact:false}).click();
   await expect(page.locator(".catalogue-table tbody tr").first()).toBeVisible();
   await page.getByRole("button",{name:"Add service",exact:true}).click();
@@ -130,4 +145,53 @@ test("style associations and per-image headline/detail remain independently edit
   await expect(page.getByText("Metadata only",{exact:true})).toBeVisible();
   expect(patches[1]).not.toHaveProperty("images");
   expect(patches[1]).not.toHaveProperty("categoryIds");
+});
+
+
+test("celebration icon keys are controlled, previewed and independently editable with legacy fallback", async ({page}) => {
+  const categories=[{id:"fixture-icon",name:"Fixture icon",group:"Fixture",iconKey:"wedding",traditions:[{id:"hindu",name:"Hindu"}],active:true},{id:"legacy-icon",name:"Legacy icon",group:"Fixture",iconKey:"legacy-unknown",active:false}];
+  const calls:Array<Record<string,unknown>>=[];
+  await page.route("http://127.0.0.1:4100/api/admin/catalog/**",async route=>{
+    const req=route.request();const method=req.method();const parts=new URL(req.url()).pathname.split("/");const resource=parts[4],id=parts[5];
+    const headers={"Access-Control-Allow-Origin":"http://127.0.0.1:3001","Access-Control-Allow-Headers":"authorization,content-type,accept","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS","Content-Type":"application/json"};
+    if(method==="OPTIONS"){await route.fulfill({status:204,headers});return;}
+    let data:unknown=[];
+    if(resource==="celebrations"){
+      if(method==="GET")data=categories;
+      else {const input=req.postDataJSON();calls.push(input);if(method==="POST"){const row={...input,id:"new-category"};categories.push(row);data=row;}else{const row=categories.find(item=>item.id===id)!;Object.assign(row,input);data=row;}}
+    }
+    await route.fulfill({status:200,headers,body:JSON.stringify({data})});
+  });
+  await page.goto("/local-marketplace?view=catalogue");
+  await page.getByRole("button",{name:"Open admin workspace"}).click();
+  await page.getByRole("button",{name:"Celebrations Event categories",exact:false}).click();
+  await expect(page.getByRole("row").filter({hasText:"Fixture icon"}).locator('[data-celebration-icon="wedding"]')).toBeVisible();
+  await expect(page.getByRole("row").filter({hasText:"Legacy icon"}).locator('[data-celebration-icon="generic"]')).toBeVisible();
+  await page.getByRole("button",{name:"Edit Fixture icon",exact:true}).click();
+  await page.getByRole("combobox",{name:"Celebration icon"}).selectOption("griha-pravesh");
+  await expect(page.getByRole("checkbox",{name:"Hindu",exact:true})).toBeChecked();
+  await page.getByRole("checkbox",{name:"Sikh",exact:true}).check();
+  await expect(page.getByRole("dialog",{name:"Edit celebration"}).locator('[data-celebration-icon="griha-pravesh"]')).toBeVisible();
+  await page.getByRole("button",{name:"Save celebration",exact:false}).click();
+  await expect(page.getByRole("row").filter({hasText:"Fixture icon"}).locator('[data-celebration-icon="griha-pravesh"]')).toBeVisible();
+  expect(calls[0].iconKey).toBe("griha-pravesh");
+  expect(calls[0].traditions).toEqual([{id:"hindu",name:"Hindu"},{id:"sikh",name:"Sikh"}]);
+  await expect(page.getByRole("row").filter({hasText:"Fixture icon"}).getByText("Sikh",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Edit Legacy icon",exact:true}).click();
+  await page.getByRole("textbox",{name:"Group",exact:true}).fill("Fixture updated");
+  await page.getByRole("button",{name:"Save celebration",exact:false}).click();
+  await expect(page.getByRole("row").filter({hasText:"Legacy icon"}).getByText("Fixture updated",{exact:true})).toBeVisible();
+  expect(calls[1]).not.toHaveProperty("iconKey");
+  expect(calls[1]).not.toHaveProperty("traditions");
+  await page.getByRole("button",{name:"Add celebration",exact:true}).click();
+  await page.getByRole("textbox",{name:"Name",exact:true}).fill("New fixture category");
+  await page.getByRole("textbox",{name:"Group",exact:true}).fill("Religious / Hindu");
+  await page.getByRole("button",{name:"Save celebration",exact:false}).click();
+  await expect(page.getByText("Choose a supported celebration icon.",{exact:true})).toBeVisible();
+  await page.getByRole("combobox",{name:"Celebration icon"}).selectOption("satyanarayan-katha");
+  await page.getByRole("button",{name:"Save celebration",exact:false}).click();
+  await expect(page.getByRole("row").filter({hasText:"New fixture category"}).locator('[data-celebration-icon="satyanarayan-katha"]')).toBeVisible();
+  expect(calls[2].iconKey).toBe("satyanarayan-katha");
+  expect(calls[2].traditions).toEqual([]);
+  await expect(page.getByRole("row").filter({hasText:"New fixture category"}).getByText("Universal",{exact:true})).toBeVisible();
 });

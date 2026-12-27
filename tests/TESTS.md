@@ -32,3 +32,7 @@ Verified documentation of Playwright configurations, test fixtures, and all 6 te
 - Catalogue third fixture test checks independent per-image headline/detail mutations, displayed card headline and metadata-only PATCH omitting unchanged images.
 
 - Theme association coverage: live active celebration source and displayed associations, unchecked create selector; isolated fixture tests active association change, preservation of previous inactive associations, and no association rewrite on metadata-only PATCH.
+
+- Category icon checks: actual Havan, Ramayan Path and Griha Pravesh icon keys, selector preview and isolated create/edit icon payloads, rejection of empty new icon selection and neutral fallback for legacy unknown values.
+
+- Optional celebration traditions: live Havan Hindu metadata, controlled tradition checkboxes and canonical payload in isolated editor tests, universal empty list, and unchanged legacy metadata omitted from PATCH.
